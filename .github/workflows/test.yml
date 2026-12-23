@@ -1,0 +1,44 @@
+name: Course checks
+on:
+  push:
+    paths: ['capstone/**', 'labs/**', 'azure/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+      - run: |
+          terraform -chdir=azure fmt -check
+          terraform -chdir=azure init -backend=false -lockfile=readonly
+          terraform -chdir=azure validate
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Start a disposable cluster
+        run: |
+          go install sigs.k8s.io/kind@v0.30.0
+          "$(go env GOPATH)/bin/kind" create cluster --name course --wait 150s
+      - name: Check declarations and fetch the actual page
+        run: |
+          kubectl create namespace study
+          kubectl apply -k capstone
+          kubectl -n study apply --dry-run=server -f labs
+          kubectl -n study rollout status deployment/cards --timeout=180s
+          kubectl -n study run smoke --restart=Never --image=busybox:1.37 -- wget -qO- http://cards
+          kubectl -n study wait --for=jsonpath='{.status.phase}'=Succeeded pod/smoke --timeout=90s
+          kubectl -n study logs smoke | grep 'RELEASE 1'
+      - if: failure()
+        run: kubectl -n study get events --sort-by=.metadata.creationTimestamp

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Admirer | Pod lab</title>
+<style>body{background:#102336;color:#effaff;font:1.25rem/1.6 system-ui;max-width:42rem;margin:10vh auto;padding:2rem}strong,summary{color:#75e1d0}summary{cursor:pointer}details{padding:1rem 0;border-top:1px solid #48617b}</style>
+<strong>CODE ADMIRER / RELEASE 1</strong>
+<h1>What survives a Pod failure?</h1>
+<details><summary>Will the replacement have the same IP?</summary>No guarantee. Use the Service name to reach ready Pods.</details>
+<details><summary>Who replaces the missing Pod?</summary>The ReplicaSet controller observes a missing replica and requests another Pod.</details>
+<details><summary>What happens to files in the container?</summary>Changes to its writable layer disappear. Keep durable data on persistent storage.</details>
+</html>

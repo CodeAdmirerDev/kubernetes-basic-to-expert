@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notes
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: writer
+spec:
+  containers:
+    - name: writer
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: disk
+          mountPath: /notes
+  volumes:
+    - name: disk
+      persistentVolumeClaim:
+        claimName: notes
