@@ -63,7 +63,7 @@ resource "azurerm_kubernetes_cluster" "lab" {
   default_node_pool {
     name       = "system"
     vm_size    = var.vm_size
-    node_count = 1
+    node_count = 2
     os_sku     = "Ubuntu"
   }
 
